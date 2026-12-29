@@ -1,6 +1,7 @@
 # review-dojo
 
-A minimal TanStack Start app with one route and plain CSS.
+A scrollytelling website about ISRO's PSLV launch vehicle, built with TanStack
+Start and plain CSS. Unofficial, and not affiliated with ISRO.
 
 ```bash
 bun install

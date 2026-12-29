@@ -1,17 +1,219 @@
-
+:root {
+  --ink: #f4f8fb;
+  --ink-soft: #d3e1ec;
+  --flame: #ffc15e;
+  --space: #040a18;
+  --hull: #f3f1ea;
+  --hull-shade: #d5d6d3;
+  --band: #8f3b24;
+  --metal: #59636e;
+}
 
 * {
   box-sizing: border-box;
 }
 
-
 body {
   margin: 0;
+  background: var(--space);
+  color: var(--ink);
   font-family: system-ui, sans-serif;
+  line-height: 1.55;
 }
 
-main {
-  width: min(42rem, calc(100% - 2rem));
-  margin: 4rem auto;
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
 }
 
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--flame);
+  outline-offset: 3px;
+}
+
+/* The sky darkens as the active panel climbs. */
+.ascent {
+  --sky: #26678f;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(6rem, 32vw, 26rem);
+  padding-inline: clamp(1.25rem, 6vw, 6rem);
+  background: var(--sky);
+  transition: background-color 900ms ease;
+}
+
+.ascent[data-active='1'] { --sky: #1f5a82; }
+.ascent[data-active='2'] { --sky: #164365; }
+.ascent[data-active='3'] { --sky: #0e2b49; }
+.ascent[data-active='4'] { --sky: #081730; }
+.ascent[data-active='5'] { --sky: var(--space); }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  min-height: 100vh;
+  min-height: 100svh;
+  max-width: 36rem;
+  padding-block: 4rem;
+}
+
+h1 {
+  font-size: clamp(4rem, 17vw, 13rem);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 4.5vw, 3.25rem);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.panel > p {
+  color: var(--ink-soft);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+}
+
+.panel > .lead {
+  color: var(--ink);
+  font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+}
+
+.panel > .telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  color: var(--flame);
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem 2rem;
+  margin-top: 0.75rem;
+}
+
+.facts dt {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.facts dd {
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.rocket-column {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.rocket {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding-block: 4vh;
+  overflow: visible;
+}
+
+/* Re-centres and enlarges what is left of the vehicle as stages drop away. */
+.rocket-stack,
+.rocket-part,
+.solar-panel {
+  transition:
+    transform 1100ms cubic-bezier(0.3, 0, 0.2, 1),
+    opacity 900ms ease;
+}
+
+.rocket-stack {
+  transform-origin: 100px 0;
+}
+
+.rocket[data-panel-active='2'] .rocket-stack { transform: translateY(59px) scale(1.15); }
+.rocket[data-panel-active='3'] .rocket-stack { transform: translateY(33px) scale(1.6); }
+.rocket[data-panel-active='4'] .rocket-stack { transform: translateY(61px) scale(1.9); }
+.rocket[data-panel-active='5'] .rocket-stack { transform: translateY(180px) scale(1.6); }
+
+.rocket-part[data-state='gone'] {
+  opacity: 0;
+  transform: translateY(180px);
+}
+
+.fairing-left[data-state='gone'] {
+  transform: translate(-70px, 60px) rotate(-14deg);
+}
+
+.fairing-right[data-state='gone'] {
+  transform: translate(70px, 60px) rotate(14deg);
+}
+
+.rocket-flame {
+  fill: var(--flame);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.rocket-part[data-state='burning'] .rocket-flame {
+  opacity: 1;
+}
+
+.hull { fill: var(--hull); }
+.hull-shaded { fill: var(--hull-shade); }
+.band { fill: var(--band); }
+.nozzle { fill: var(--metal); }
+.strap-on { fill: var(--hull-shade); stroke: var(--metal); stroke-width: 1; }
+.satellite-body { fill: #d9a441; }
+
+.solar-panel {
+  fill: #3f6fb5;
+  transform: scaleX(0);
+  transform-box: fill-box;
+}
+
+.solar-panel-left { transform-origin: right center; }
+.solar-panel-right { transform-origin: left center; }
+
+[data-deployed='true'] .solar-panel {
+  transform: scaleX(1);
+}
+
+.site-footer {
+  display: grid;
+  gap: 0.5rem;
+  padding: 3rem clamp(1.25rem, 6vw, 6rem);
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.site-footer p {
+  max-width: 44rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ascent,
+  .rocket-stack,
+  .rocket-part,
+  .rocket-flame,
+  .solar-panel {
+    transition: none;
+  }
+}
