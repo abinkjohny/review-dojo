@@ -9,9 +9,9 @@ export type Fact = { label: string; value: string }
 export type StagePanel = {
   id: string
   title: string
-  /** Seconds after lift-off at which this stage ignites. */
+  /** Seconds after lift-off at which this stage ignites or event happens. */
   ignitionSeconds: number
-  /** Altitude at ignition, in kilometres. */
+  /** Altitude at that moment, in kilometres. */
   altitudeKm: number
   body: string
   facts: Fact[]
@@ -42,11 +42,22 @@ export const stagePanels: StagePanel[] = [
     title: 'Vikas takes over',
     ignitionSeconds: 109.9,
     altitudeKm: 58,
-    body: 'The second stage switches to liquid propellant and a single Vikas engine. About 115 km up, the heat shield splits in two and falls away, leaving the satellites exposed to space.',
+    body: 'The second stage switches to liquid propellant and a single Vikas engine. It burns for about two and a half minutes and more than doubles the vehicle’s speed.',
     facts: [
       { label: 'Engine', value: 'Vikas' },
       { label: 'Propellant', value: 'Liquid, UDMH + N₂O₄' },
       { label: 'Max thrust', value: '799 kN' },
+    ],
+  },
+  {
+    id: 'heat-shield',
+    title: 'The heat shield lets go',
+    ignitionSeconds: 184.6,
+    altitudeKm: 115,
+    body: 'With the thickest air far below, the satellites no longer need protection. The heat shield splits in two and falls away while the second stage is still burning.',
+    facts: [
+      { label: 'Speed', value: '3.2 km/s' },
+      { label: 'Engine firing', value: 'Vikas' },
     ],
   },
   {
@@ -78,6 +89,55 @@ export const stagePanels: StagePanel[] = [
 export const separation = {
   seconds: 1122.48,
   altitudeKm: 1268,
+}
+
+export type ProfilePoint = {
+  seconds: number
+  altitudeKm: number
+  /** Inertial velocity, in metres per second. */
+  velocityMs: number
+}
+
+/** Planned PSLV-C59 flight profile, in time order. */
+export const flightProfile: ProfilePoint[] = [
+  { seconds: 0, altitudeKm: 0.024, velocityMs: 451.9 },
+  { seconds: 25, altitudeKm: 2.761, velocityMs: 598.5 },
+  { seconds: 69.9, altitudeKm: 24.739, velocityMs: 1416.4 },
+  { seconds: 109.9, altitudeKm: 58.428, velocityMs: 2307.2 },
+  { seconds: 184.6, altitudeKm: 114.838, velocityMs: 3205.2 },
+  { seconds: 263.58, altitudeKm: 165.825, velocityMs: 5187.4 },
+  { seconds: 499.62, altitudeKm: 349.967, velocityMs: 7596 },
+  { seconds: 1015.48, altitudeKm: 1005.005, velocityMs: 9855.3 },
+  { seconds: 1122.48, altitudeKm: 1267.901, velocityMs: 9673.1 },
+]
+
+/** Estimates altitude and velocity between the points of the flight profile. */
+export function sampleProfile(seconds: number): ProfilePoint {
+  const nextIndex = flightProfile.findIndex((point) => point.seconds > seconds)
+  const previous = flightProfile[nextIndex - 1]
+  const next = flightProfile[nextIndex]
+  const ratio = (seconds - previous.seconds) / (next.seconds - previous.seconds)
+
+  return {
+    seconds,
+    altitudeKm: previous.altitudeKm + (next.altitudeKm - previous.altitudeKm) * ratio,
+    velocityMs: previous.velocityMs + (next.velocityMs - previous.velocityMs) * ratio,
+  }
+}
+
+/** Mission time of each home page panel, starting with the pad. */
+const panelSeconds = [
+  0,
+  ...stagePanels.map((panel) => panel.ignitionSeconds),
+  separation.seconds,
+]
+
+/** Converts scroll progress (0 to 1) to seconds after lift-off. */
+export function secondsAtProgress(progress: number): number {
+  const position = progress * (panelSeconds.length - 1)
+  const index = Math.min(Math.floor(position), panelSeconds.length - 2)
+  const start = panelSeconds[index]
+  return start + (panelSeconds[index + 1] - start) * (position - index)
 }
 
 /** Formats seconds after lift-off as mission time, e.g. 263.58 -> "T+4:24". */

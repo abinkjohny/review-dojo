@@ -1,6 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { FactList } from '#/components/FactList'
+import { LiveTelemetry } from '#/components/LiveTelemetry'
 import { Rocket } from '#/components/Rocket'
 import {
   formatMissionTime,
@@ -8,7 +9,10 @@ import {
   stagePanels,
   vehicleFacts,
 } from '#/data/flight'
+import { missions } from '#/data/missions'
 import { useActivePanel } from '#/hooks/useActivePanel'
+import { usePanelKeys } from '#/hooks/usePanelKeys'
+import { useScrollProgress } from '#/hooks/useScrollProgress'
 
 export const Route = createFileRoute('/')({ component: Home })
 
@@ -23,6 +27,8 @@ function Telemetry({ seconds, altitudeKm }: { seconds: number; altitudeKm: numbe
 
 function Home() {
   const { containerRef, activePanel } = useActivePanel<HTMLElement>()
+  const progress = useScrollProgress(containerRef)
+  usePanelKeys(containerRef, activePanel)
 
   return (
     <>
@@ -33,9 +39,15 @@ function Home() {
             <p className="lead">
               India’s Polar Satellite Launch Vehicle reaches orbit on four stages,
               alternating solid and liquid propellant. Scroll to follow one flight up
-              from the pad.
+              from the pad, or press J and K to step through it.
             </p>
             <FactList facts={vehicleFacts} />
+            <p>
+              <Link to="/missions">
+                Notable missions, from {missions[0].vehicle} to{' '}
+                {missions[missions.length - 1].vehicle}
+              </Link>
+            </p>
           </header>
 
           {stagePanels.map((stage, index) => (
@@ -75,6 +87,7 @@ function Home() {
 
         <div className="rocket-column">
           <Rocket activePanel={activePanel} />
+          <LiveTelemetry progress={progress} />
         </div>
       </main>
 
