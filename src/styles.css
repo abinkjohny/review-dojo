@@ -264,6 +264,36 @@ h2 {
   white-space: nowrap;
 }
 
+.planner-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.missions button {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--metal);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.missions button:hover {
+  background: #0e2b49;
+}
+
+.missions button:focus-visible {
+  outline: 2px solid var(--flame);
+  outline-offset: 2px;
+}
+
+.planner-satellite {
+  align-items: end;
+}
+
 .site-footer {
   display: grid;
   gap: 0.5rem;

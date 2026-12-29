@@ -1,0 +1,5 @@
+{
+  "orbit": "sub-gto",
+  "adapterKg": 45,
+  "satellites": [{ "id": 1, "name": "Relay satellite", "massKg": 1310 }]
+}

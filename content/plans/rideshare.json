@@ -1,0 +1,8 @@
+{
+  "orbit": "sspo",
+  "satellites": [
+    { "id": 1, "name": "Imaging satellite", "massKg": 710 },
+    { "id": 2, "name": "Ocean monitor", "massKg": 240 },
+    { "id": 3, "name": "Student CubeSat", "massKg": 4 }
+  ]
+}

@@ -48,6 +48,9 @@ function Home() {
                 {missions[missions.length - 1].vehicle}
               </Link>
             </p>
+            <p>
+              <Link to="/planner">Plan your own payload</Link>
+            </p>
           </header>
 
           {stagePanels.map((stage, index) => (
