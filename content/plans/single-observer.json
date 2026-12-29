@@ -1,0 +1,5 @@
+{
+  "orbit": "sspo",
+  "adapterKg": 60,
+  "satellites": [{ "id": 1, "name": "Earth observer", "massKg": 1200 }]
+}
