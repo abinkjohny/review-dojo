@@ -13,7 +13,12 @@ export const Route = createRootRoute({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'TanStack Start Starter',
+        title: 'PSLV: four stages to orbit',
+      },
+      {
+        name: 'description',
+        content:
+          'Scroll through a PSLV launch, from the pad to satellite separation, one stage at a time.',
       },
     ],
     links: [
